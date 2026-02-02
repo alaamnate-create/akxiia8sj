@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>شهد 🤍</title>
+
+<style>
+*{box-sizing:border-box;font-family:"Cairo", sans-serif;}
+body{
+  margin:0;
+  height:100vh;
+  background:url("images/bg.jpg") no-repeat center center fixed;
+  background-size:cover;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.hidden{display:none;}
+.box{
+  background:rgba(255,255,255,0.88);
+  padding:35px;
+  border-radius:30px;
+  text-align:center;
+  width:90%;
+  max-width:650px;
+}
+img.question-img{
+  max-width:100%;
+  border-radius:25px;
+  margin-bottom:20px;
+}
+h2{font-size:30px;margin-bottom:25px;}
+button{
+  padding:16px 35px;
+  margin:12px;
+  font-size:24px;
+  border:none;
+  border-radius:40px;
+  background:#ffb6c1;
+  cursor:pointer;
+}
+button:hover{background:#ff9db0;}
+#heartImg{
+  width:240px;
+  cursor:pointer;
+  animation:pulse 1.2s infinite;
+}
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.15);}
+  100%{transform:scale(1);}
+}
+#poem{white-space:pre-line;font-size:24px;line-height:1.9;}
+</style>
+</head>
+<body>
+
+<!-- الأصوات -->
+<audio id="clickSound" src="sounds/click.mp3"></audio>
+<audio id="questionSound" src="sounds/questions.mp3" loop></audio>
+<audio id="poemSound" src="sounds/poem.mp3"></audio>
+
+<!-- صندوق الأسئلة -->
+<div id="questionBox" class="box">
+  <img id="qImg" class="question-img">
+  <h2 id="qText"></h2>
+  <div id="answers"></div>
+</div>
+
+<!-- القلب -->
+<div id="heartBox" class="box hidden">
+  <img id="heartImg" src="images/heart.png" alt="heart">
+  <h2>اضغطي على القلب 🤍</h2>
+</div>
+
+<!-- الشعر -->
+<div id="poemBox" class="box hidden">
+  <div id="poem"></div>
+</div>
+
+<script>
+const clickSound = document.getElementById("clickSound");
+const questionSound = document.getElementById("questionSound");
+const poemSound = document.getElementById("poemSound");
+
+function play(sound){
+  sound.currentTime=0;
+  sound.play();
+}
+
+const questions=[
+  {text:"عندي سؤال…", img:"images/q1.png", answers:[{text:"تفضل", action:"next"}]},
+  {text:"تحبيني أبو الحسن لو لا؟", img:"images/q1.png", answers:[
+    {text:"نعم", action:"next"},
+    {text:"لا", action:"force"}]},
+  {text:"تتزوجيني أبو الحسن؟", img:"images/q2.png", answers:[
+    {text:"نعم", action:"next"},
+    {text:"نعم", action:"next"}]},
+  {text:"تعشقيني أبو الحسن؟", img:"images/q3.png", answers:[
+    {text:"نعم", action:"end"},
+    {text:"نعم", action:"end"}]}
+];
+
+let index=0;
+
+function typeText(el,text,speed=55){
+  el.innerText="";
+  let i=0;
+  const timer=setInterval(()=>{
+    el.innerText+=text[i];
+    i++;
+    if(i>=text.length) clearInterval(timer);
+  },speed);
+}
+
+function showQuestion(){
+  questionSound.play();
+  const q=questions[index];
+  document.getElementById("qImg").src=q.img;
+  typeText(document.getElementById("qText"),q.text);
+  const ans=document.getElementById("answers");
+  ans.innerHTML="";
+  q.answers.forEach(a=>{
+    const b=document.createElement("button");
+    b.innerText=a.text;
+    b.onclick=()=>{
+      play(clickSound);
+      handle(a.action);
+    };
+    ans.appendChild(b);
+  });
+}
+
+function handle(action){
+  if(action==="next"){index++;showQuestion();}
+  if(action==="force"){
+    typeText(document.getElementById("qText"),
+      "هسه غصبًا عليج راح تحبيني 😌",65);
+    setTimeout(()=>{ showQuestion(); },3200);
+  }
+  if(action==="end"){
+    questionSound.pause();
+    document.getElementById("questionBox").classList.add("hidden");
+    document.getElementById("heartBox").classList.remove("hidden");
+  }
+}
+
+document.getElementById("heartImg").onclick=()=>{
+  play(clickSound);
+  document.getElementById("heartBox").classList.add("hidden");
+  poemSound.play();
+  document.getElementById("poemBox").classList.remove("hidden");
+  const poemText=`
+شَهْدُ…
+يا فائضَ الحُسنِ الذي
+أربكَ المعاني
+وأتعبَ البلاغةَ
+
+أنا لا أقول أحبكِ
+لأن الحبَّ
+كلمةٌ قصيرة
+لا تسعُ هذا الخراب الجميل
+
+شهد…
+أنا رجلٌ
+كلما ناداكِ
+نسيَ اسمه
+
+إن قالوا لي: ما الوطن؟
+قلتُ: شهد
+  `;
+  typeText(document.getElementById("poem"),poemText,45);
+};
+
+showQuestion();
+</script>
+
+</body>
+</html>
